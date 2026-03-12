@@ -1,3 +1,4 @@
+import 'package:dartz/dartz.dart';
 import 'package:datagetter/feature/posts/data/datasources/post_api_service.dart';
 import 'package:datagetter/feature/posts/domain/repo/post_repo.dart';
 
@@ -10,17 +11,15 @@ class PostsRepoImpl implements PostsRepo {
   PostsRepoImpl(this.apiService);
 
   @override
-  Future<DataResult<List<PostEntity>>> getAllPosts() async {
+  Future<Either<Failure,List<PostEntity>>> getAllPosts() async {
     try {
       final posts = await apiService.fetchPostsFromApi();
 
-      final List<PostEntity> entities = posts
-          .map<PostEntity>((model) => model)
-          .toList();
+      final List<PostEntity> entities = posts.cast<PostEntity>();
 
-      return Success<List<PostEntity>>(entities);
+      return Right(entities);
     } catch (e) {
-      return Failure("An Error in loading Posts");
+      return Left(Failure("An Error in loading Posts"));
     }
   }
 }

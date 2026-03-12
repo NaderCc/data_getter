@@ -14,14 +14,14 @@ class PostsCubit extends Cubit<BaseState<List<PostEntity>>> {
 
     final result = await getPostsUseCase.call();
 
-    switch (result) {
-      case Success(posts: final posts):
-        _allPosts = posts;
-        emit(SuccessState(posts));
-      case Failure(message: final error):
-        emit(FailureState(error));
+    result.fold(
+            (failure) => emit(FailureState(failure.message)),
+            (posts) {
+                  _allPosts = posts;
+                  emit(SuccessState(posts));
+            }
+    );
     }
-  }
 
   void searchPosts(String query) {
     if (query.isEmpty) {
